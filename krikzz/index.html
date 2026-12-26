@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Krikbuzz Live — AI-powered real-time cricket match centre with live ball-by-ball commentary, over predictions, fan leaderboard, community chat, and grounded match AI." />
+  <meta name="theme-color" content="#060A13" />
+  <title>Krikbuzz Live — Every Ball. Every Moment.</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg" />
+
+  <!-- Google Fonts: Space Grotesk & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#match-centre">Skip to live match centre</a>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="container navbar__inner">
+      <a href="#top" class="brand" aria-label="Krikbuzz Live Home">
+        <img src="assets/images/logo.svg" alt="" class="brand__logo" width="36" height="36" />
+        <span class="brand__text">
+          <span class="brand__name">Krikbuzz</span>
+          <span class="brand__badge">LIVE</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#match-centre" class="nav-link is-active" data-nav="match-centre">Match Centre</a>
+        <a href="#predictions" class="nav-link" data-nav="predictions">Predictions</a>
+        <a href="#community" class="nav-link" data-nav="community">Community</a>
+      </nav>
+
+      <div class="navbar__actions">
+        <button
+          type="button"
+          id="connection-indicator"
+          class="connection-pill is-live"
+          aria-live="polite"
+          title="Live demo simulator stream active. Click to pause or resume."
+        >
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="connection-label" class="connection-pill__text">Live Feed</span>
+        </button>
+
+        <button
+          type="button"
+          id="profile-btn"
+          class="profile-chip"
+          aria-haspopup="dialog"
+          aria-controls="profile-modal"
+          aria-label="Open fan profile and settings"
+        >
+          <img src="assets/images/avatar-default.svg" alt="" class="profile-chip__avatar" width="32" height="32" />
+          <span class="profile-chip__meta">
+            <span id="nav-username" class="profile-chip__name">Aarav M.</span>
+            <span id="nav-user-points" class="profile-chip__pts">145 pts</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile Navigation" hidden>
+      <a href="#match-centre" class="mobile-nav__link">Match Centre</a>
+      <a href="#predictions" class="mobile-nav__link">Predictions</a>
+      <a href="#community" class="mobile-nav__link">Community</a>
+      <a href="#ask-match-section" class="mobile-nav__link">Ask the Match AI</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <div class="hero__eyebrow-row">
+            <span class="live-badge">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              LIVE MATCH
+            </span>
+            <span class="meta-pill">Match ID: <strong>demo</strong></span>
+            <span class="meta-pill meta-pill--muted">T20 International • 1st Innings</span>
+          </div>
+
+          <h1 id="hero-title" class="hero__title">
+            Every ball. <span class="text-accent">Every moment.</span>
+          </h1>
+
+          <p class="hero__subtitle">
+            Real-time cricket telemetry, AI-assisted tactical commentary, over-by-over fan predictions, and verified match intelligence — built for the speed of T20 cricket.
+          </p>
+
+          <div class="hero__cta-row">
+            <a href="#match-centre" class="btn btn--primary">
+              <span>Open Live Scoreboard</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <a href="#predictions" class="btn btn--secondary">Predict Next Over</a>
+            <button type="button" id="sim-toggle-btn" class="btn btn--ghost" aria-pressed="false">
+              <svg id="sim-toggle-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+              <span id="sim-toggle-label">Pause Simulator</span>
+            </button>
+            <button type="button" id="sim-reset-btn" class="btn btn--ghost" title="Reset demo innings back to starting state">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Reset Demo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Quick Telemetry Card -->
+        <aside class="hero-telemetry card" aria-label="Match telemetry summary">
+          <div class="hero-telemetry__header">
+            <span class="label-caps">Live Match Telemetry</span>
+            <span id="hero-sim-interval" class="telemetry-chip">3.0s tick</span>
+          </div>
+          <div class="hero-telemetry__stats">
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">Projected Score</span>
+              <span id="hero-projected" class="telemetry-stat__value">193</span>
+            </div>
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">Balls Remaining</span>
+              <span id="hero-balls-left" class="telemetry-stat__value">34</span>
+            </div>
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">Active Striker</span>
+              <span id="hero-striker" class="telemetry-stat__value telemetry-stat__value--sm">V. Kohli 52*</span>
+            </div>
+            <div class="telemetry-stat">
+              <span class="telemetry-stat__label">Transport Mode</span>
+              <span class="telemetry-stat__value telemetry-stat__value--sm text-accent">Demo Stream</span>
+            </div>
+          </div>
+          <div class="hero-telemetry__footer">
+            <span class="hero-telemetry__note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+              </svg>
+              Simulated deliveries follow strict T20 legal-ball &amp; extras rules.
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Live Scoreboard Section -->
+    <section id="match-centre" class="section" aria-labelledby="scoreboard-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="label-caps">Match Centre</span>
+            <h2 id="scoreboard-heading" class="section-title">India vs Australia</h2>
+          </div>
+          <div class="section-header__right">
+            <span id="innings-badge" class="status-pill status-pill--accent">1st Innings • Live</span>
+          </div>
+        </div>
+
+        <article class="scoreboard card" aria-live="polite" aria-atomic="false">
+          <!-- Teams & Primary Score Row -->
+          <div class="scoreboard__top">
+            <div class="team-matchup">
+              <div class="team-card is-batting">
+                <img src="assets/images/india-flag.svg" alt="India flag" class="team-card__flag" width="44" height="30" />
+                <div class="team-card__info">
+                  <div class="team-card__name-row">
+                    <span class="team-card__name">India</span>
+                    <span class="batting-tag">BATTING</span>
+                  </div>
+                  <span class="team-card__code">IND • T20I</span>
+                </div>
+              </div>
+
+              <span class="vs-divider" aria-hidden="true">VS</span>
+
+              <div class="team-card">
+                <img src="assets/images/australia-flag.svg" alt="Australia flag" class="team-card__flag" width="44" height="30" />
+                <div class="team-card__info">
+                  <div class="team-card__name-row">
+                    <span class="team-card__name">Australia</span>
+                    <span class="bowling-tag">BOWLING</span>
+                  </div>
+                  <span class="team-card__code">AUS • T20I</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="score-readout">
+              <div class="score-readout__main">
+                <span id="score-total" class="score-readout__runs">138</span><span class="score-readout__slash">/</span><span id="score-wickets" class="score-readout__wickets">3</span>
+              </div>
+              <div class="score-readout__sub">
+                <span class="score-metric">
+                  Overs <strong id="score-overs">14.2</strong> <span class="muted">/ 20</span>
+                </span>
+                <span class="dot-sep" aria-hidden="true">•</span>
+                <span class="score-metric">
+                  CRR <strong id="score-run-rate" class="text-accent">9.63</strong>
+                </span>
+                <span class="dot-sep" aria-hidden="true">•</span>
+                <span class="score-metric">
+                  Extras <strong id="score-extras">6</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress & Last Six Balls -->
+          <div class="scoreboard__telemetry">
+            <div class="innings-progress">
+              <div class="innings-progress__header">
+                <span class="innings-progress__label">Innings Progress</span>
+                <span id="progress-label" class="innings-progress__meta">86 / 120 legal balls (72%)</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-label="Innings over progress" aria-valuemin="0" aria-valuemax="120" aria-valuenow="86" id="innings-progress-bar">
+                <div id="innings-progress-fill" class="progress-track__fill" style="width: 71.67%;"></div>
+              </div>
+              <div class="current-over-dots">
+                <span class="current-over-dots__label">Current Over (<span id="current-over-num">15</span>):</span>
+                <div id="current-over-slots" class="over-dots-row" aria-label="Legal balls in current over"></div>
+              </div>
+            </div>
+
+            <div class="last-six">
+              <div class="last-six__header">
+                <span class="last-six__label">Last 6 Deliveries</span>
+                <span id="last-ball-tag" class="last-ball-tag">14.2 • 1 run</span>
+              </div>
+              <div id="last-six-balls" class="last-six__pills" aria-label="Last six balls"></div>
+            </div>
+          </div>
+
+          <!-- Live Crease & Bowler Strip -->
+          <div class="scoreboard__crease">
+            <div class="crease-panel">
+              <div class="crease-panel__header">
+                <span class="label-caps">At the Crease</span>
+                <button type="button" id="toggle-scorecard-btn" class="text-link-btn" aria-expanded="false" aria-controls="full-scorecard-drawer">
+                  Full Scorecard
+                </button>
+              </div>
+              <div id="active-batters" class="crease-list"></div>
+            </div>
+
+            <div class="crease-panel">
+              <div class="crease-panel__header">
+                <span class="label-caps">Current Bowler</span>
+                <span id="current-partnership" class="muted-meta">Partnership: 38 (21)</span>
+              </div>
+              <div id="active-bowler" class="crease-list"></div>
+            </div>
+          </div>
+
+          <!-- Expandable Verified Full Scorecard -->
+          <div id="full-scorecard-drawer" class="scorecard-drawer" hidden>
+            <div class="scorecard-drawer__grid">
+              <div>
+                <h3 class="scorecard-drawer__title">India Batting</h3>
+                <div class="table-wrap">
+                  <table class="mini-table" aria-label="India batting scorecard">
+                    <thead>
+                      <tr>
+                        <th>Batter</th>
+                        <th class="num">R</th>
+                        <th class="num">B</th>
+                        <th class="num">4s</th>
+                        <th class="num">6s</th>
+                        <th class="num">SR</th>
+                      </tr>
+                    </thead>
+                    <tbody id="full-batting-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 class="scorecard-drawer__title">Australia Bowling</h3>
+                <div class="table-wrap">
+                  <table class="mini-table" aria-label="Australia bowling scorecard">
+                    <thead>
+                      <tr>
+                        <th>Bowler</th>
+                        <th class="num">O</th>
+                        <th class="num">R</th>
+                        <th class="num">W</th>
+                        <th class="num">ECON</th>
+                      </tr>
+                    </thead>
+                    <tbody id="full-bowling-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Match Dashboard Grid -->
+    <section class="section section--compact" aria-label="Live commentary, predictions, AI assistant, and community">
+      <div class="container dashboard-grid">
+        <!-- Left Column: Commentary + Ask the Match -->
+        <div class="dashboard-col dashboard-col--main">
+          <!-- D. Ball-by-ball Commentary -->
+          <section id="commentary-section" class="card panel" aria-labelledby="commentary-heading">
+            <div class="panel__header">
+              <div class="panel__title-group">
+                <div class="panel__title-row">
+                  <h2 id="commentary-heading" class="panel__title">Ball-by-Ball Commentary</h2>
+                  <span class="badge-live-sm">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    AUTO 3s
+                  </span>
+                </div>
+                <p class="panel__subtitle">Live delivery telemetry paired with AI-style tactical analysis</p>
+              </div>
+
+              <div class="filter-tabs" role="tablist" aria-label="Filter commentary">
+                <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+                <button type="button" class="filter-tab" data-filter="boundary" role="tab" aria-selected="false">4s &amp; 6s</button>
+                <button type="button" class="filter-tab" data-filter="wicket" role="tab" aria-selected="false">Wickets</button>
+              </div>
+            </div>
+
+            <div class="sim-timer-bar" aria-hidden="true">
+              <div id="sim-countdown-fill" class="sim-timer-bar__fill"></div>
+            </div>
+
+            <div id="commentary-feed" class="commentary-feed" aria-live="polite" aria-label="Ball by ball commentary feed"></div>
+          </section>
+
+          <!-- G. Ask the Match - AI Assistant -->
+          <section id="ask-match-section" class="card panel" aria-labelledby="ask-heading">
+            <div class="panel__header">
+              <div class="panel__title-group">
+                <div class="panel__title-row">
+                  <h2 id="ask-heading" class="panel__title">Ask the Match</h2>
+                  <span class="ai-badge">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z" />
+                    </svg>
+                    AI Assistant
+                  </span>
+                </div>
+                <p class="panel__subtitle">Verified answers strictly from live match data — zero fabricated stats</p>
+              </div>
+            </div>
+
+            <div class="suggested-questions" aria-label="Suggested match questions">
+              <button type="button" class="suggestion-chip" data-question="Who is the top scorer?">Who is the top scorer?</button>
+              <button type="button" class="suggestion-chip" data-question="What is the current run rate?">What is the current run rate?</button>
+              <button type="button" class="suggestion-chip" data-question="How many runs have been scored?">How many runs have been scored?</button>
+              <button type="button" class="suggestion-chip" data-question="What is the current score?">What is the current score?</button>
+            </div>
+
+            <div id="ask-messages" class="ask-messages" aria-live="polite" aria-label="Ask the Match conversation"></div>
+
+            <form id="ask-form" class="input-bar" novalidate>
+              <label for="ask-input" class="sr-only">Ask a question about the live match</label>
+              <input
+                id="ask-input"
+                type="text"
+                class="text-input"
+                placeholder="Ask about score, run rate, top scorer, bowlers..."
+                maxlength="200"
+                autocomplete="off"
+              />
+              <button type="submit" id="ask-submit-btn" class="btn btn--primary btn--sm">
+                <span>Ask AI</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Right Column: Predictions + Leaderboard + Community Chat -->
+        <div class="dashboard-col dashboard-col--side">
+          <!-- E. Predictions Section -->
+          <section id="predictions" class="card panel panel--accent-top" aria-labelledby="predictions-heading">
+            <div class="panel__header">
+              <div class="panel__title-group">
+                <div class="panel__title-row">
+                  <h2 id="predictions-heading" class="panel__title">Next Over Prediction</h2>
+                  <span id="prediction-status-pill" class="status-pill status-pill--accent">Open • Over 16</span>
+                </div>
+                <p id="prediction-target-desc" class="panel__subtitle">
+                  Lock in your call before Over 16 begins. Correct picks earn +25 pts.
+                </p>
+              </div>
+            </div>
+
+            <div class="prediction-box">
+              <p id="prediction-question" class="prediction-question">
+                How many runs will India score in the next over?
+              </p>
+
+              <div class="prediction-options" role="radiogroup" aria-labelledby="prediction-question">
+                <button type="button" class="prediction-option" data-option="0-5" role="radio" aria-checked="false">
+                  <span class="prediction-option__radio" aria-hidden="true"></span>
+                  <span class="prediction-option__content">
+                    <span class="prediction-option__title">0–5 runs</span>
+                    <span class="prediction-option__desc">Tight bowling or wicket over</span>
+                  </span>
+                  <span class="prediction-option__reward">+25 pts</span>
+                </button>
+
+                <button type="button" class="prediction-option" data-option="6-10" role="radio" aria-checked="false">
+                  <span class="prediction-option__radio" aria-hidden="true"></span>
+                  <span class="prediction-option__content">
+                    <span class="prediction-option__title">6–10 runs</span>
+                    <span class="prediction-option__desc">Steady singles &amp; a boundary</span>
+                  </span>
+                  <span class="prediction-option__reward">+25 pts</span>
+                </button>
+
+                <button type="button" class="prediction-option" data-option="11+" role="radio" aria-checked="false">
+                  <span class="prediction-option__radio" aria-hidden="true"></span>
+                  <span class="prediction-option__content">
+                    <span class="prediction-option__title">11+ runs</span>
+                    <span class="prediction-option__desc">Big hitting &amp; death-over surge</span>
+                  </span>
+                  <span class="prediction-option__reward">+25 pts</span>
+                </button>
+              </div>
+
+              <div id="prediction-feedback" class="inline-alert" role="status" aria-live="polite" hidden></div>
+
+              <div class="prediction-actions">
+                <button type="button" id="submit-prediction-btn" class="btn btn--primary btn--full" disabled>
+                  Submit Prediction
+                </button>
+              </div>
+
+              <div id="prediction-history" class="prediction-history" aria-label="Recent over predictions"></div>
+            </div>
+          </section>
+
+          <!-- F. Fan Leaderboard -->
+          <section id="leaderboard-section" class="card panel" aria-labelledby="leaderboard-heading">
+            <div class="panel__header">
+              <div class="panel__title-group">
+                <div class="panel__title-row">
+                  <h2 id="leaderboard-heading" class="panel__title">Fan Leaderboard</h2>
+                  <span class="meta-pill">Top Predictors</span>
+                </div>
+                <p class="panel__subtitle">Ranked by prediction points &amp; call accuracy</p>
+              </div>
+            </div>
+
+            <div id="leaderboard-podium" class="podium-grid" aria-label="Top 3 predictors"></div>
+            <div id="leaderboard-list" class="leaderboard-list" role="list" aria-label="Full fan rankings"></div>
+          </section>
+
+          <!-- H. Fan Community Chat -->
+          <section id="community" class="card panel" aria-labelledby="community-heading">
+            <div class="panel__header">
+              <div class="panel__title-group">
+                <div class="panel__title-row">
+                  <h2 id="community-heading" class="panel__title">Fan Community Chat</h2>
+                  <span id="chat-online-count" class="badge-live-sm">1.4k fans</span>
+                </div>
+                <p class="panel__subtitle">Live match room for Match ID: demo</p>
+              </div>
+            </div>
+
+            <div class="moderation-banner" role="note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span>Community Rule: Keep match banter respectful. Demo limit is <strong>5 messages per 10 seconds</strong>.</span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Community chat history"></div>
+
+            <div id="chat-warning" class="inline-alert inline-alert--warning" role="alert" hidden></div>
+
+            <form id="chat-form" class="chat-composer" novalidate>
+              <div class="input-bar">
+                <label for="chat-input" class="sr-only">Send a message to fan community chat</label>
+                <input
+                  id="chat-input"
+                  type="text"
+                  class="text-input"
+                  placeholder="React to the over, cheer your team..."
+                  maxlength="240"
+                  autocomplete="off"
+                />
+                <button type="submit" id="chat-submit-btn" class="btn btn--primary btn--sm">
+                  Send
+                </button>
+              </div>
+              <div class="chat-composer__meta">
+                <span id="chat-rate-hint" class="muted-meta">Ready to chat</span>
+                <span id="chat-char-count" class="muted-meta">0 / 240</span>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="brand">
+          <img src="assets/images/logo.svg" alt="" class="brand__logo" width="32" height="32" />
+          <span class="brand__text">
+            <span class="brand__name">Krikbuzz</span>
+            <span class="brand__badge">LIVE</span>
+          </span>
+        </div>
+        <p class="footer__tagline">Made for the love of the game.</p>
+      </div>
+
+      <nav class="footer__links" aria-label="Footer Navigation">
+        <a href="#match-centre">Match Centre</a>
+        <a href="#predictions">Predictions</a>
+        <a href="#community">Community</a>
+        <a href="#ask-match-section">Ask the Match</a>
+        <button type="button" id="footer-api-btn" class="footer__link-btn">Architecture &amp; API</button>
+      </nav>
+
+      <div class="footer__copy">
+        <span>&copy; 2026 Krikbuzz Live. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- User Profile & Backend Architecture Modal -->
+  <div id="profile-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal="true"></div>
+    <div class="modal__dialog card">
+      <div class="modal__header">
+        <div>
+          <span class="label-caps">Fan Account &amp; Architecture</span>
+          <h2 id="modal-title" class="panel__title">Fan Profile</h2>
+        </div>
+        <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <form id="profile-form" class="profile-form">
+          <div class="form-field">
+            <label for="profile-name-input" class="form-label">Display Name</label>
+            <input id="profile-name-input" type="text" class="text-input" maxlength="24" required />
+          </div>
+          <div class="profile-stats-row">
+            <div class="stat-box">
+              <span class="stat-box__label">Total Points</span>
+              <strong id="modal-user-points" class="stat-box__val text-accent">145</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box__label">Correct Calls</span>
+              <strong id="modal-user-correct" class="stat-box__val">5</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box__label">Session Mode</span>
+              <strong class="stat-box__val">Frontend Demo</strong>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Save Fan Profile</button>
+        </form>
+
+        <div class="api-blueprint">
+          <h3 class="api-blueprint__title">Planned Backend &amp; WebSocket Contracts</h3>
+          <p class="api-blueprint__desc">
+            Currently running on the deterministic frontend simulator. Production transports are stubbed in <code>js/app.js</code> for seamless API cutover:
+          </p>
+          <ul class="api-list">
+            <li><code>GET /api/health</code> — Service health &amp; version</li>
+            <li><code>POST /api/auth/signup</code> &amp; <code>/login</code> — Fan sessions</li>
+            <li><code>GET /api/matches</code> &amp; <code>/balls?since=&lt;seq&gt;</code> — Replay &amp; catch-up</li>
+            <li><code>POST /api/matches/:id/predictions</code> &amp; <code>GET /leaderboard</code></li>
+            <li><code>POST /api/matches/:id/chat</code> &amp; <code>/ask</code> — Chat &amp; Gemini AI</li>
+            <li><code>ws://localhost:8080/ws?matchId=demo&amp;since=0</code> — Live stream</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Vanilla ES6+ Scripts (defer preserves order & works cleanly via file:// and HTTP) -->
+  <script defer src="js/simulator.js"></script>
+  <script defer src="js/scoreboard.js"></script>
+  <script defer src="js/predictions.js"></script>
+  <script defer src="js/leaderboard.js"></script>
+  <script defer src="js/ask-match.js"></script>
+  <script defer src="js/chat.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
